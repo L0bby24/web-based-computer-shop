@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+	<rect width="240" height="180" fill="#f6cfe0" />
+	<ellipse cx="120" cy="166" rx="94" ry="7" fill="#dfa3bd" />
+	<!-- Sheet going in at the back -->
+	<path d="M78 18h84l4 44H74z" fill="#ffffff" />
+	<path d="M90 30h60M89 40h62M88 50h40" stroke="#c3bccb" stroke-width="4" stroke-linecap="round" />
+	<!-- Machine -->
+	<path d="M46 56h148l12 20H34z" fill="#6b5b95" />
+	<rect x="28" y="74" width="184" height="40" rx="10" fill="#4b3f72" />
+	<path d="M60 63h120" stroke="#2f2650" stroke-width="6" stroke-linecap="round" />
+	<circle cx="48" cy="90" r="5" fill="#ff6f61" />
+	<circle cx="64" cy="90" r="5" fill="#5bd67f" />
+	<rect x="164" y="83" width="34" height="13" rx="6.500" fill="#2f2650" />
+	<circle cx="191" cy="89.500" r="5" fill="#ffd21f" />
+	<rect x="56" y="102" width="128" height="7" rx="3.500" fill="#1f1838" />
+	<!-- Laminated ID coming out, with a clear shiny edge -->
+	<path d="M62 106h116l10 54H52z" fill="#e6f6ff" fill-opacity=".9" stroke="#9ccbe6" stroke-width="2" />
+	<path d="M74 110h92l7 42H67z" fill="#ffffff" />
+	<path d="M75 110h90l2 9H73z" fill="#1f4fe0" />
+	<path d="M80 124h26l-2 23H76z" fill="#cfe0ff" />
+	<circle cx="92" cy="131" r="5" fill="#4b3f72" />
+	<path d="M81 147c1-10 21-10 22 0z" fill="#4b3f72" />
+	<path d="M116 127h42M116 135h45M115 143h30" stroke="#8d86a0" stroke-width="3.500" stroke-linecap="round" />
+	<path d="M146 107l-22 52h14l22-52zM168 107l-18 52h5l18-52z" fill="#ffffff" opacity=".55" />
+	<!-- Sparkle -->
+	<path d="M202 124l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffffff" />
+</svg>

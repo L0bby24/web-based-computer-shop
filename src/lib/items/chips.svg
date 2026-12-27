@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+	<rect width="240" height="180" fill="#ffe08a" />
+	<ellipse cx="120" cy="163" rx="84" ry="8" fill="#e5b84c" />
+	<!-- Bag -->
+	<path d="M62 20h88c-4 22-2 40 2 62s4 52-2 78H62c-6-26-6-56-2-78s6-40 2-62z" fill="#d6402b" />
+	<path d="M62 20h88l-2 13H64zM60 148h92l-2 12H62z" fill="#a82c1b" />
+	<path d="M70 21v11M80 21v11M90 21v11M100 21v11M110 21v11M120 21v11M130 21v11M140 21v11M68 149v10M79 149v10M90 149v10M101 149v10M112 149v10M123 149v10M134 149v10M145 149v10" stroke="#c9503d" stroke-width="2" />
+	<path d="M70 42c-5 30-6 62-2 98" stroke="#ee7a63" stroke-width="6" stroke-linecap="round" fill="none" />
+	<path d="M142 44c4 28 6 60 3 92" stroke="#b83220" stroke-width="5" stroke-linecap="round" fill="none" />
+	<ellipse cx="107" cy="90" rx="33" ry="30" fill="#ffd21f" />
+	<path d="M84 92c2-16 20-24 36-18 14 5 14 18 4 26-14 10-42 8-40-8z" fill="#f2a93b" />
+	<path d="M91 92c4-9 16-14 28-10" stroke="#ffd98f" stroke-width="4" stroke-linecap="round" fill="none" />
+	<!-- Loose chips -->
+	<g>
+		<path d="M146 138c4-16 26-20 38-10 10 9 4 24-10 27-16 3-31-4-28-17z" fill="#e8982b" />
+		<path d="M150 134c6-12 24-14 34-6 8 8 2 19-10 21-14 3-27-4-24-15z" fill="#f7b84d" />
+		<path d="M158 134c5-5 13-6 19-4" stroke="#ffe0a0" stroke-width="3" stroke-linecap="round" fill="none" />
+		<path d="M178 150c8-12 28-10 34 0 4 10-8 17-20 16-10-1-19-7-14-16z" fill="#e8982b" />
+		<path d="M181 147c8-9 24-8 29 0 3 8-7 14-17 13-9-1-17-6-12-13z" fill="#fac260" />
+		<g fill="#d6702b"><circle cx="168" cy="142" r="1.800" /><circle cx="176" cy="138" r="1.500" /><circle cx="194" cy="151" r="1.600" /><circle cx="201" cy="154" r="1.400" /></g>
+	</g>
+</svg>

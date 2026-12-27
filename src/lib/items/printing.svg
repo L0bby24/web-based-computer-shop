@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+	<rect width="240" height="180" fill="#d8d3ea" />
+	<ellipse cx="120" cy="164" rx="92" ry="7" fill="#b3abd0" />
+	<!-- Paper going in -->
+	<path d="M80 16h80v54H80z" fill="#ffffff" />
+	<path d="M80 16h80v54H80z" fill="none" stroke="#c4bedb" stroke-width="2" />
+	<!-- Printer -->
+	<path d="M66 54h108l10 18H56z" fill="#4a4556" />
+	<rect x="40" y="68" width="160" height="68" rx="10" fill="#35313f" />
+	<rect x="40" y="68" width="160" height="26" rx="10" fill="#575165" />
+	<rect x="40" y="84" width="160" height="10" fill="#575165" />
+	<rect x="54" y="76" width="34" height="11" rx="2" fill="#8fd3ff" />
+	<circle cx="166" cy="81" r="4.500" fill="#ffd21f" />
+	<circle cx="182" cy="81" r="4.500" fill="#5bd67f" />
+	<rect x="62" y="108" width="116" height="9" rx="4" fill="#17151c" />
+	<path d="M48 136h22v10H48zM170 136h22v10h-22z" fill="#1d1b22" />
+	<!-- Printed page coming out -->
+	<path d="M72 112h96l8 48H64z" fill="#ffffff" />
+	<path d="M72 112h96l1 6H71z" fill="#cfcadd" />
+	<path d="M81 124h34" stroke="#1d1b22" stroke-width="5" stroke-linecap="round" />
+	<path d="M80 134h42M79 142h42M78 150h40" stroke="#a7a1b8" stroke-width="3" stroke-linecap="round" />
+	<path d="M132 124h28l4 28h-32z" fill="#cfe5fb" />
+	<path d="M133 152l9-14 7 8 5-6 9 12z" fill="#2f7fd6" />
+	<circle cx="154" cy="131" r="3.500" fill="#ffb01f" />
+</svg>

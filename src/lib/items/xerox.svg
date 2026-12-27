@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+	<rect width="240" height="180" fill="#bfe3dd" />
+	<ellipse cx="118" cy="167" rx="92" ry="7" fill="#8fc4bb" />
+	<!-- Open lid -->
+	<path d="M58 62l12-44h100l8 44z" fill="#5b6470" />
+	<path d="M67 57l9-33h88l6 33z" fill="#f4f6f8" />
+	<!-- Glass with the scanning light -->
+	<path d="M44 62h148l8 16H36z" fill="#3a414b" />
+	<path d="M60 65h104l4 9H54z" fill="#9fe6ff" />
+	<path d="M104 65h12l2 9h-14z" fill="#ffffff" />
+	<path d="M106 64l-14-34h38l-16 34z" fill="#d9f7ff" opacity=".7" />
+	<!-- Body -->
+	<rect x="36" y="78" width="164" height="84" rx="6" fill="#e9edf1" />
+	<path d="M36 78h164v14H36z" fill="#cfd6dd" />
+	<rect x="150" y="96" width="40" height="20" rx="3" fill="#3a414b" />
+	<rect x="154" y="100" width="18" height="12" rx="1.500" fill="#8fd3ff" />
+	<circle cx="182" cy="106" r="5" fill="#37b36b" />
+	<rect x="48" y="126" width="140" height="13" rx="3" fill="#cfd6dd" />
+	<rect x="48" y="143" width="140" height="13" rx="3" fill="#cfd6dd" />
+	<path d="M106 132h24M106 149h24" stroke="#8a95a1" stroke-width="3" stroke-linecap="round" />
+	<!-- Copies coming out of the side -->
+	<rect x="44" y="98" width="92" height="7" rx="3" fill="#3a414b" />
+	<path d="M10 118l42-18h62l-26 18z" fill="#b9c2cb" />
+	<path d="M12 113l42-14h58l-26 14z" fill="#ffffff" />
+	<path d="M16 109l42-13h54l-26 13z" fill="#ffffff" stroke="#c7cfd7" stroke-width="1.500" />
+	<path d="M48 104h32M56 101h32" stroke="#7d8894" stroke-width="2" stroke-linecap="round" />
+</svg>

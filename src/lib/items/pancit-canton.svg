@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+	<rect width="240" height="180" fill="#f7c9a6" />
+	<ellipse cx="120" cy="104" rx="94" ry="62" fill="#d99a6e" />
+	<ellipse cx="120" cy="96" rx="94" ry="62" fill="#ffffff" />
+	<ellipse cx="120" cy="94" rx="76" ry="48" fill="#e7ebef" />
+	<ellipse cx="120" cy="91" rx="66" ry="41" fill="#c97f1e" />
+	<g fill="none" stroke-linecap="round" stroke-width="5">
+		<g stroke="#e39c2c">
+			<path d="M60 92c10-26 44-36 72-30s48 18 48 34" />
+			<path d="M64 104c18 24 62 30 92 16 14-7 22-16 24-26" />
+			<path d="M72 78c22 2 26 20 48 22s34-18 56-14" />
+			<path d="M70 112c12-18 34-10 48-18s22-26 42-22" />
+			<path d="M96 126c4-16 24-14 38-16s26-10 40-4" />
+		</g>
+		<g stroke="#f6bd4b">
+			<path d="M64 86c14-20 38-24 58-20s34 16 54 18" />
+			<path d="M68 98c20-4 28 14 50 14s36-16 58-12" />
+			<path d="M80 118c10-14 28-6 44-8s28-14 44-12" />
+			<path d="M84 70c10 14 26 10 40 16s22 22 40 24" />
+			<path d="M100 60c18-4 20 12 38 12s22-2 32 10" />
+		</g>
+		<g stroke="#ffd878" stroke-width="3">
+			<path d="M70 90c16-12 34-14 52-10s34 16 54 14" />
+			<path d="M78 108c16-8 28 4 46 4s28-10 46-10" />
+			<path d="M92 66c12 8 26 4 40 10s18 12 34 14" />
+		</g>
+	</g>
+	<path d="M86 82c4-16 22-20 36-16 12-4 24 6 22 18 6 12-6 22-18 20-10 8-24 4-28-6-10 0-16-8-12-16z" fill="#fffdf6" />
+	<ellipse cx="115" cy="85" rx="14" ry="12" fill="#ffb01f" />
+	<ellipse cx="110" cy="81" rx="4.500" ry="3" fill="#ffd978" />
+	<g fill="#3f9a4b">
+		<rect x="150" y="80" width="10" height="5" rx="2.500" transform="rotate(24 155 82)" />
+		<rect x="78" y="100" width="10" height="5" rx="2.500" transform="rotate(-30 83 102)" />
+		<rect x="128" y="112" width="10" height="5" rx="2.500" transform="rotate(10 133 114)" />
+		<rect x="148" y="98" width="9" height="5" rx="2.500" transform="rotate(-40 152 100)" />
+		<rect x="100" y="114" width="9" height="5" rx="2.500" transform="rotate(38 104 116)" />
+	</g>
+	<circle cx="172" cy="116" r="17" fill="#3f8f3c" />
+	<circle cx="172" cy="116" r="13.500" fill="#f5d76a" />
+	<g stroke="#fff3bd" stroke-width="2" stroke-linecap="round"><path d="M172 105v22M162 110l20 12M182 110l-20 12" /></g>
+</svg>

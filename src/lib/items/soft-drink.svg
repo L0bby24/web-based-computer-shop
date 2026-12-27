@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+	<rect width="240" height="180" fill="#f4b3ae" />
+	<ellipse cx="124" cy="164" rx="70" ry="7" fill="#d88880" />
+	<!-- Bottle -->
+	<path d="M82 22h20v22c0 14 14 20 14 42v66c0 7-5 11-11 11H79c-6 0-11-4-11-11V86c0-22 14-28 14-42z" fill="#fbe3dc" />
+	<path d="M83 50c-2 12-12 18-12 37v64c0 6 4 9 8 9h26c4 0 8-3 8-9V87c0-19-10-25-12-37z" fill="#4a1d14" />
+	<path d="M69 94h46v32H69z" fill="#cf2233" />
+	<path d="M69 116c12-14 30 4 46-10v8c-16 12-32-4-46 10z" fill="#ffffff" />
+	<rect x="79" y="14" width="26" height="11" rx="3" fill="#cf2233" />
+	<path d="M84 17v6M89 17v6M94 17v6M99 17v6" stroke="#8f1220" stroke-width="2" />
+	<path d="M77 82v66" stroke="#ffffff" stroke-opacity=".45" stroke-width="4" stroke-linecap="round" />
+	<!-- Glass with ice -->
+	<path d="M168 34l-14 60" stroke="#ffffff" stroke-width="7" stroke-linecap="round" />
+	<path d="M166 43l-2 9M161 64l-2 9" stroke="#cf2233" stroke-width="7" />
+	<path d="M130 72h56l-7 84c0 4-3 7-7 7h-28c-4 0-7-3-7-7z" fill="#fff6f3" />
+	<path d="M133 86h50l-6 68c0 3-2 5-5 5h-28c-3 0-5-2-5-5z" fill="#5c2417" />
+	<path d="M133 86h50l-1 8h-48z" fill="#c98b63" />
+	<g fill="#ffffff" fill-opacity=".55">
+		<rect x="142" y="92" width="16" height="16" rx="3" transform="rotate(14 150 100)" />
+		<rect x="160" y="100" width="15" height="15" rx="3" transform="rotate(-18 167 107)" />
+		<rect x="146" y="114" width="14" height="14" rx="3" transform="rotate(-8 153 121)" />
+	</g>
+	<g fill="#d9a07c"><circle cx="152" cy="140" r="2" /><circle cx="164" cy="132" r="2" /><circle cx="168" cy="146" r="1.500" /><circle cx="158" cy="150" r="1.500" /></g>
+</svg>

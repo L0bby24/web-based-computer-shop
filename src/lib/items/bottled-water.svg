@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180">
+	<rect width="240" height="180" fill="#bfe0f5" />
+	<ellipse cx="122" cy="165" rx="62" ry="7" fill="#8fbfe0" />
+	<!-- Back bottle -->
+	<g transform="translate(46 14) scale(.92)" opacity=".75">
+		<rect x="88" y="8" width="24" height="13" rx="3" fill="#1d5fb8" />
+		<path d="M90 22h20v8c0 10 16 14 16 32v92c0 6-4 10-10 10H84c-6 0-10-4-10-10V62c0-18 16-22 16-32z" fill="#e8f5fd" />
+		<path d="M75 68h50v86c0 5-4 9-9 9H84c-5 0-9-4-9-9z" fill="#8cc8ee" />
+		<rect x="74" y="84" width="52" height="34" fill="#2f7fd6" />
+	</g>
+	<!-- Front bottle -->
+	<rect x="87" y="10" width="26" height="14" rx="3" fill="#1f4fe0" />
+	<path d="M92 13v8M97 13v8M102 13v8M107 13v8" stroke="#153aa8" stroke-width="2" />
+	<path d="M89 25h22v8c0 11 18 15 18 34v88c0 6-5 11-11 11H82c-6 0-11-5-11-11V67c0-19 18-23 18-34z" fill="#f3fafe" />
+	<path d="M73 64c9-5 18 4 27 0s18-4 27 0v91c0 5-4 9-9 9H82c-5 0-9-4-9-9z" fill="#74bdec" />
+	<rect x="71" y="84" width="58" height="38" fill="#ffffff" />
+	<rect x="71" y="84" width="58" height="5" fill="#1f4fe0" />
+	<rect x="71" y="117" width="58" height="5" fill="#1f4fe0" />
+	<path d="M100 92c6 8 9 12 9 16a9 9 0 0 1-18 0c0-4 3-8 9-16z" fill="#2f8fe0" />
+	<path d="M72 132c10 5 18-4 28 0s18 4 28 0M72 146c10 5 18-4 28 0s18 4 28 0" fill="none" stroke="#a9d9f7" stroke-width="3" />
+	<path d="M80 60v18M80 128v24" stroke="#ffffff" stroke-width="5" stroke-linecap="round" />
+</svg>
