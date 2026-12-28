@@ -1,5 +1,5 @@
 // Holds the open database, saves it in this browser, and tells the screens when it changes.
-import { del, delMany, get, keys, set } from 'idb-keyval';
+import { del, delMany, get, keys, set, setMany } from 'idb-keyval';
 import initSqlJs, { type Database, type SqlJsStatic } from 'sql.js';
 import wasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url';
 import { shrink } from './picture';
@@ -11,11 +11,16 @@ export const SAMPLE_PIN = '1234';
 /** The cashier screens have no sign-in yet, so this person is always signed in. */
 export const CASHIER = 'Lisa';
 const KEY = 'computer-shop-v3';
+const SAVED_AT = KEY + '-saved-at';
+/** The PCs run in real time, so an unused demo starts over before they all run out. */
+const START_OVER = 3_600_000;
 const PICTURE = 'receipt-'; // photos of receipts and counter items
 
 let SQL: SqlJsStatic;
 let db: Database;
 let clearing: ReturnType<typeof setTimeout>;
+let savedAt = 0;
+let checking = false;
 // Keeps the cashier's tab and the customer's tab on the same data.
 let tabs: BroadcastChannel;
 
@@ -34,15 +39,13 @@ class App {
 			tabs = new BroadcastChannel(KEY);
 			tabs.onmessage = (e: MessageEvent<Uint8Array>) => {
 				this.#open(e.data);
+				savedAt = Date.now();
 				this.#version++;
 			};
-			const saved = await get<Uint8Array>(KEY).catch(() => undefined);
-			if (saved) {
-				this.#open(saved);
-				this.#clearOldSessions();
-			} else await this.#fill();
+			await this.#startOverIfOld();
+			this.#clearOldSessions();
 			this.ready = true;
-			setInterval(() => (this.now = Date.now()), 1000);
+			setInterval(() => this.#tick(), 1000);
 		} catch (e) {
 			console.error(e);
 			this.failed = 'The shop could not load. Refresh the page to try again.';
@@ -89,12 +92,35 @@ class App {
 	}
 
 	async reset() {
+		await this.#startOver();
+		this.say('Sample data restored.');
+	}
+
+	async #tick() {
+		this.now = Date.now();
+		if (checking || this.now - savedAt < START_OVER) return;
+		checking = true;
+		await this.#startOverIfOld().catch(console.error);
+		checking = false;
+	}
+
+	/** Opens the saved shop, or a fresh one if nobody changed it for an hour. One tab at a time, so two tabs never make two different shops. */
+	#startOverIfOld() {
+		return navigator.locks.request(KEY, async () => {
+			const saved = await get<Uint8Array>(KEY).catch(() => undefined);
+			savedAt = (await get<number>(SAVED_AT).catch(() => 0)) ?? 0;
+			if (!saved || Date.now() - savedAt >= START_OVER) return this.#startOver();
+			this.#open(saved);
+			this.#version++;
+		});
+	}
+
+	async #startOver() {
 		const pictures = (await keys().catch(() => [])).filter((k) => String(k).startsWith(PICTURE));
 		await delMany(pictures).catch(() => {});
 		await this.#fill();
 		this.now = Date.now();
 		this.#version++;
-		this.say('Sample data restored.');
 	}
 
 	/** Stores a photo outside the database, then makes the record that uses it. The photo is removed if the record is refused. */
@@ -125,7 +151,7 @@ class App {
 		addSampleData(fresh, Date.now(), pin);
 		db?.close();
 		db = fresh;
-		this.#save();
+		await this.#save();
 	}
 
 	/** After a long break, sessions that ran out over an hour ago are ended. */
@@ -139,8 +165,12 @@ class App {
 	#save() {
 		const bytes = db.export();
 		db.run('PRAGMA foreign_keys = ON'); // export() turns this off
+		savedAt = Date.now();
 		tabs.postMessage(bytes);
-		set(KEY, bytes).catch(() => this.say('This browser is not saving your changes.', true));
+		return setMany([
+			[KEY, bytes],
+			[SAVED_AT, savedAt]
+		]).catch(() => this.say('This browser is not saving your changes.', true));
 	}
 }
 
