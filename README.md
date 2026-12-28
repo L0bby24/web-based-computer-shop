@@ -33,7 +33,8 @@ Use `yarn typecheck`, not `yarn check`. `yarn check` is one of Yarn's own comman
 - Amounts are whole centavos, so totals have no decimal rounding errors.
 - Every movement of money is one entry whose debits equal its credits. Entries that do not balance are rejected.
 - Member load is a liability when it is paid and becomes income when it is spent on PC time. Unused time goes back to the member's load.
-- The hourly rate can be changed on the PCs screen. Every rate is kept, and the newest one applies to time sold from then on.
+- Time can be any length up to 24 hours, paid at the start. Open time has no limit: it is charged by the minute at the end, from the member's load first and then in cash.
+- The hourly rate can be changed on the PCs screen. Every rate is kept, and the newest one applies to time sold from then on. Open time keeps the rate it started with.
 - Each change is a transaction: either every step is saved or none are.
 
 ## Sample data

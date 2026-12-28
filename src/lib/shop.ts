@@ -1,6 +1,7 @@
 // Everything the shop can do, as plain functions over a SQLite database.
 // The screens call these, and so do the tests.
 import type { Database, SqlValue } from 'sql.js';
+import { duration } from './format';
 import type { Pin } from './pin';
 import schema from './schema.sql?raw';
 
@@ -10,6 +11,7 @@ const SAMPLE_SERVICES = [['Xerox, per page', 300], ['Laminating', 3000]] as cons
 const SAMPLE_SPECS: Specs = { cpu: 'Ryzen 5 5600', gpu: 'RTX 3050', ram: '16GB', psu: '650W' };
 export const MINUTE = 60_000;
 export const DAY = 24 * 60 * MINUTE;
+export const MOST_MINUTES = 24 * 60; // the longest time sold at once
 
 const ACCOUNTS: Record<string, string> = {
 	Cash: 'asset',
@@ -37,7 +39,9 @@ export type Bill = (typeof BILLS)[number];
 
 export type Specs = { cpu: string; gpu: string; ram: string; psu: string };
 export type Pc = Specs & { id: number; name: string; cost: number; bought_at: number; useful_months: number; in_repair: number };
-export type Session = { id: number; pc_id: number; member_id: number | null; member: string | null; started_at: number; minutes: number; amount: number };
+export type Session = { id: number; pc_id: number; member_id: number | null; member: string | null; started_at: number; minutes: number; amount: number; open_rate: number | null };
+/** What happened to the money when a session ended. Open time is paid from load, then in cash. */
+export type Ending = { refund: number; load: number; cash: number };
 export type Member = { id: number; name: string; username: string; pin_salt: string; pin_hash: string; balance: number };
 export type TopUp = { id: number; member_id: number; member: string; amount: number; requested_at: number; status: 'waiting' | 'paid' | 'declined'; done_at: number | null };
 export type Receipt = { id: number; at: number; kind: Bill; amount: number; paid_from: 'Cash' | 'Bank'; note: string; picture: string | null };
@@ -88,7 +92,14 @@ function wholeCentavos(amount: number, what: string) {
 /** Cost of a number of minutes, rounded up to the next whole peso. */
 export const costOf = (minutes: number, perHour: number) => Math.ceil((minutes * perHour) / 60 / 100) * 100;
 
-export const endsAt = (s: Pick<Session, 'started_at' | 'minutes'>) => s.started_at + s.minutes * MINUTE;
+/** Open time has no end. */
+export const endsAt = (s: Pick<Session, 'started_at' | 'minutes' | 'open_rate'>) => (s.open_rate === null ? s.started_at + s.minutes * MINUTE : Infinity);
+
+/** What open time costs so far. A minute that has started counts as a full one. */
+export function openBill(s: Pick<Session, 'started_at' | 'open_rate'>, at: number) {
+	const minutes = Math.max(1, Math.ceil((at - s.started_at) / MINUTE));
+	return { minutes, amount: costOf(minutes, s.open_rate ?? 0) };
+}
 
 /** Straight-line depreciation so far: the same amount each day until the cost is used up. */
 export function depreciated(pc: Pick<Pc, 'cost' | 'bought_at' | 'useful_months'>, at: number) {
@@ -193,28 +204,40 @@ function payForTime(db: Database, amount: number, memberId: number | null, memo:
 	post(db, at, memo, [{ account: memberId === null ? 'Cash' : 'Member load', debit: amount }, { account: 'PC rental', credit: amount }]);
 }
 
-function begin(db: Database, pcId: number, minutes: number, memberId: number | null, at: number) {
+function checkMinutes(minutes: number) {
+	if (!Number.isInteger(minutes) || minutes <= 0) throw new ShopError('Enter how much time.');
+	if (minutes > MOST_MINUTES) throw new ShopError(`The most is ${duration(MOST_MINUTES)} at once.`);
+}
+
+/** Starts a PC. Without minutes it is open time, which is paid at the end. */
+function begin(db: Database, pcId: number, minutes: number | null, memberId: number | null, at: number) {
 	needShift(db);
-	if (!Number.isInteger(minutes) || minutes <= 0) throw new ShopError('Choose how many minutes.');
+	if (minutes !== null) checkMinutes(minutes);
 	const pc = one<Pc>(db, 'SELECT * FROM pcs WHERE id = ?', [pcId]);
 	if (!pc) throw new ShopError('That PC does not exist.');
 	if (pc.in_repair) throw new ShopError(`${pc.name} is under repair.`);
 	if (one(db, 'SELECT id FROM sessions WHERE pc_id = ? AND ended_at IS NULL', [pcId])) throw new ShopError(`${pc.name} is already in use.`);
 	const other = memberId === null ? undefined : one<{ name: string }>(db, 'SELECT p.name FROM sessions s JOIN pcs p ON p.id = s.pc_id WHERE s.member_id = ? AND s.ended_at IS NULL', [memberId]);
 	if (other) throw new ShopError(`This account is already using ${other.name}.`);
+	if (minutes === null) {
+		if (memberId !== null && !one(db, 'SELECT id FROM members WHERE id = ?', [memberId])) throw new ShopError('That member does not exist.');
+		db.run('INSERT INTO sessions (pc_id, member_id, started_at, minutes, amount, open_rate) VALUES (?, ?, ?, 0, 0, ?)', [pcId, memberId, at, rateOf(db)]);
+		return;
+	}
 	const amount = costOf(minutes, rateOf(db));
-	payForTime(db, amount, memberId, `${pc.name}, ${minutes} minutes`, at);
+	payForTime(db, amount, memberId, `${pc.name}, ${duration(minutes)}`, at);
 	db.run('INSERT INTO sessions (pc_id, member_id, started_at, minutes, amount) VALUES (?, ?, ?, ?, ?)', [pcId, memberId, at, minutes, amount]);
 }
 
-export const startSession = (db: Database, pcId: number, minutes: number, memberId: number | null, at: number) =>
+export const startSession = (db: Database, pcId: number, minutes: number | null, memberId: number | null, at: number) =>
 	transaction(db, () => begin(db, pcId, minutes, memberId, at));
 
 export function extendSession(db: Database, pcId: number, minutes: number, at: number) {
 	transaction(db, () => {
 		needShift(db);
-		if (!Number.isInteger(minutes) || minutes <= 0) throw new ShopError('Choose how many minutes.');
+		checkMinutes(minutes);
 		const s = running(db, pcId);
+		if (s.open_rate !== null) throw new ShopError('Open time has no limit, so there is nothing to add.');
 		if (endsAt(s) <= at) {
 			// Time already ran out, so the new minutes start now.
 			finish(db, s, at);
@@ -222,7 +245,7 @@ export function extendSession(db: Database, pcId: number, minutes: number, at: n
 			return;
 		}
 		const amount = costOf(minutes, rateOf(db));
-		payForTime(db, amount, s.member_id, `Added ${minutes} minutes`, at);
+		payForTime(db, amount, s.member_id, `Added ${duration(minutes)}`, at);
 		db.run('UPDATE sessions SET minutes = minutes + ?, amount = amount + ? WHERE id = ?', [minutes, amount, s.id]);
 	});
 }
@@ -236,7 +259,22 @@ export function transferSession(db: Database, fromPc: number, toPc: number) {
 	});
 }
 
-function finish(db: Database, s: Session, at: number) {
+function finishOpen(db: Database, s: Session, at: number, loadOnly: boolean): Ending {
+	const { minutes, amount } = openBill(s, at);
+	const { name } = one<{ name: string }>(db, 'SELECT name FROM pcs WHERE id = ?', [s.pc_id])!;
+	const balance = s.member_id === null ? 0 : one<Member>(db, 'SELECT * FROM members WHERE id = ?', [s.member_id])!.balance;
+	const load = Math.min(balance, amount);
+	const cash = amount - load;
+	if (cash && loadOnly) throw new ShopError('Your load is not enough. Pay the rest at the counter, and the cashier will end your time.');
+	const memo = `${name}, open time, ${duration(minutes)}`;
+	if (load) payForTime(db, load, s.member_id, memo, at);
+	if (cash) payForTime(db, cash, null, memo, at);
+	db.run('UPDATE sessions SET ended_at = ?, minutes = ?, amount = ? WHERE id = ?', [at, minutes, amount, s.id]);
+	return { refund: 0, load, cash };
+}
+
+function finish(db: Database, s: Session, at: number, loadOnly = false): Ending {
+	if (s.open_rate !== null) return finishOpen(db, s, at, loadOnly);
 	const unused = Math.max(0, Math.floor((endsAt(s) - at) / MINUTE));
 	// Members get unused time back as load. Walk-in time is not refunded.
 	const refund = s.member_id === null || !unused ? 0 : Math.floor((s.amount * unused) / s.minutes / 100) * 100;
@@ -245,13 +283,14 @@ function finish(db: Database, s: Session, at: number) {
 		post(db, at, 'Unused time returned to load', [{ account: 'PC rental', debit: refund }, { account: 'Member load', credit: refund }]);
 	}
 	db.run('UPDATE sessions SET ended_at = ?, minutes = ?, amount = ? WHERE id = ?', [Math.min(at, endsAt(s)), s.minutes - unused, s.amount - refund, s.id]);
-	return refund;
+	return { refund, load: 0, cash: 0 };
 }
 
-export const endSession = (db: Database, pcId: number, at: number) =>
+/** With loadOnly, open time is refused if the member's load does not cover it. The customer screen cannot take cash. */
+export const endSession = (db: Database, pcId: number, at: number, loadOnly = false) =>
 	transaction(db, () => {
 		needShift(db);
-		return finish(db, running(db, pcId), at);
+		return finish(db, running(db, pcId), at, loadOnly);
 	});
 
 // ---------- customer accounts ----------
@@ -541,6 +580,14 @@ export function upgradeShop(db: Database) {
 	if (version < 2) addRatesAndPictures(db);
 	if (version < 3) addSpecs(db);
 	if (version < 4) addServices(db);
+	if (version < 5) addOpenTime(db);
+}
+
+function addOpenTime(db: Database) {
+	transaction(db, () => {
+		db.run('ALTER TABLE sessions ADD COLUMN open_rate INTEGER');
+		db.run('PRAGMA user_version = 5');
+	});
 }
 
 function addServices(db: Database) {
@@ -670,7 +717,7 @@ function fillSample(db: Database, now: number, pin: Pin) {
 	for (const [pc, minutes, ago, member] of [
 		[1, 120, 41, 1],
 		[2, 60, 57, null],
-		[4, 180, 65, null],
+		[4, null, 65, null], // open time
 		[5, 60, 22, 4],
 		[7, 60, 63, null],
 		[8, 120, 15, null],

@@ -1,22 +1,23 @@
 <script lang="ts">
 	import ArrowRightLeft from '@lucide/svelte/icons/arrow-right-left';
 	import Play from '@lucide/svelte/icons/play';
+	import InfinityIcon from '@lucide/svelte/icons/infinity';
 	import Plus from '@lucide/svelte/icons/plus';
 	import Power from '@lucide/svelte/icons/power';
 	import Tag from '@lucide/svelte/icons/tag';
 	import Wrench from '@lucide/svelte/icons/wrench';
 	import { all, app, SHOP } from '../lib/app.svelte';
-	import { centavos, clock, date, peso, time } from '../lib/format';
-	import { costOf, endSession, endsAt, extendSession, MINUTE, rateOf, runningSessions, setRate, startSession, transferSession, type Member, type Pc, type Rate } from '../lib/shop';
-
-	const choices = [30, 60, 120, 180];
-	const label = (m: number) => (m < 60 ? `${m} min` : `${m / 60} hr`);
+	import { centavos, clock, date, duration, peso, time } from '../lib/format';
+	import TimePicker, { TIMES } from '../lib/TimePicker.svelte';
+	import { costOf, endSession, endsAt, extendSession, MINUTE, MOST_MINUTES, openBill, rateOf, runningSessions, setRate, startSession, transferSession, type Ending, type Member, type Pc, type Rate } from '../lib/shop';
 
 	let dialog: HTMLDialogElement;
 	let rateDialog: HTMLDialogElement;
 	let newRate = $state<number | null>(null);
 	let chosen = $state<number | null>(null);
 	let minutes = $state(60);
+	let openTime = $state(false);
+	let opened = $state(0); // counts up, so the time boxes start fresh each time a PC is opened
 	let memberId = $state('');
 	let moveTo = $state('');
 
@@ -29,18 +30,22 @@
 		pcs.map((pc) => {
 			const session = sessions.get(pc.id);
 			const left = session ? endsAt(session) - app.now : 0;
-			const state = pc.in_repair ? 'repair' : !session ? 'free' : left <= 0 ? 'over' : left <= 5 * MINUTE ? 'soon' : 'used';
+			const state = pc.in_repair ? 'repair' : !session ? 'free' : session.open_rate !== null ? 'open' : left <= 0 ? 'over' : left <= 5 * MINUTE ? 'soon' : 'used';
 			return { pc, session, left, state };
 		})
 	);
 	const count = (...states: string[]) => tiles.filter((t) => states.includes(t.state)).length;
 	const free = $derived(tiles.filter((t) => t.state === 'free'));
 	const open = $derived(tiles.find((t) => t.pc.id === chosen));
+	const bill = $derived(open?.session && open.state === 'open' ? openBill(open.session, app.now).amount : 0);
+	const fromLoad = $derived(Math.min(bill, members.find((m) => m.id === open?.session?.member_id)?.balance ?? 0));
+	const sellable = $derived(minutes > 0 && minutes <= MOST_MINUTES);
 	const attention = $derived(count('soon', 'over'));
 
 	const screen: Record<string, string> = {
 		free: 'bg-base-100 text-base-content',
 		used: 'bg-accent text-accent-content',
+		open: 'bg-secondary text-secondary-content',
 		soon: 'bg-error text-error-content',
 		over: 'bg-error text-error-content',
 		repair: 'bg-base-300 text-base-content'
@@ -56,7 +61,9 @@
 	}
 	function choose(id: number) {
 		chosen = id;
+		opened++;
 		minutes = 60;
+		openTime = false;
 		memberId = moveTo = '';
 		dialog.showModal();
 	}
@@ -65,10 +72,15 @@
 	}
 	function end() {
 		const pc = open!.pc;
-		let refund = 0;
-		if (app.do((db, now) => (refund = endSession(db, pc.id, now)))) {
+		let money: Ending = { refund: 0, load: 0, cash: 0 };
+		if (app.do((db, now) => (money = endSession(db, pc.id, now)))) {
 			dialog.close();
-			app.say(refund ? `${pc.name} is free. ${peso(refund)} went back to load.` : `${pc.name} is free.`);
+			const parts = [
+				money.refund && `${peso(money.refund)} went back to load.`,
+				money.load && `${peso(money.load)} was paid from load.`,
+				money.cash && `Collect ${peso(money.cash)} in cash.`
+			];
+			app.say([`${pc.name} is free.`, ...parts.filter(Boolean)].join(' '));
 		}
 	}
 </script>
@@ -80,7 +92,7 @@
 	<button class="btn btn-outline" onclick={openRate}><Tag class="size-5" /><span class="num">{peso(rate)} an hour</span><span class="font-normal underline underline-offset-4">Change</span></button>
 </div>
 <p class="mt-2 mb-6">
-	{count('used', 'soon', 'over')} in use{#if attention}, <strong class="text-error">{attention} out of time or nearly</strong>{/if}{#if count('repair')}, {count('repair')} under repair{/if}. Choose a PC to start or manage it.
+	{count('used', 'open', 'soon', 'over')} in use{#if attention}, <strong class="text-error">{attention} out of time or nearly</strong>{/if}{#if count('repair')}, {count('repair')} under repair{/if}. Choose a PC to start or manage it.
 </p>
 
 <div class="grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-7">
@@ -92,6 +104,7 @@
 					{#if state === 'free'}<span class="font-display text-3xl font-extrabold">Free</span>
 					{:else if state === 'repair'}<Wrench class="size-5" /><span class="font-display text-2xl font-extrabold">Repair</span>
 					{:else if state === 'over'}<span class="font-display text-2xl font-extrabold">Time’s up</span>
+					{:else if state === 'open'}<span class="num font-display text-3xl font-extrabold">{clock(app.now - session!.started_at)}</span><span class="num text-sm">open, {peso(openBill(session!, app.now).amount)}</span>
 					{:else}<span class="num font-display text-3xl font-extrabold">{clock(left)}</span><span class="text-sm">until {time(endsAt(session!))}</span>{/if}
 				</span>
 			</span>
@@ -102,7 +115,7 @@
 	{/each}
 </div>
 
-<dialog bind:this={dialog} class="modal" onclose={() => (chosen = null)}>
+<dialog bind:this={dialog} class="modal">
 	<div class="modal-box">
 		{#if open}
 			{const { pc, session, state } = $derived(open)}
@@ -110,27 +123,27 @@
 			{#if state === 'repair'}
 				<p class="py-4">This PC is under repair. You can mark it as working in PC records.</p>
 			{:else}
-				{#if session}
+				{#if session && state === 'open'}
+					<p class="num mt-2">{session.member ?? 'Walk-in'}, open time since {time(session.started_at)} at {peso(session.open_rate!)} an hour.</p>
+					<p class="num mt-4 flex items-baseline justify-between rounded-md bg-base-200 px-4 py-3">
+						<span>{duration(openBill(session, app.now).minutes)} so far</span><strong class="font-display text-4xl font-extrabold">{peso(bill)}</strong>
+					</p>
+					{#if session.member}<p class="num mt-2 text-sm">{peso(fromLoad)} from {session.member}’s load{#if bill > fromLoad}, {peso(bill - fromLoad)} in cash{/if}.</p>{/if}
+				{:else if session}
 					<p class="num mt-2">
-						{session.member ?? 'Walk-in'}, {peso(session.amount)} for {session.minutes} minutes.
+						{session.member ?? 'Walk-in'}, {peso(session.amount)} for {duration(session.minutes)}.
 						{state === 'over' ? 'Time has run out.' : `Ends at ${time(endsAt(session))}.`}
 					</p>
 				{/if}
-				<fieldset class="mt-4">
+				{#if state !== 'open'}<fieldset class="mt-4">
 					<legend class="mb-1 font-semibold">{session ? 'Add time' : 'Time'}</legend>
-					<div class="grid grid-cols-4 gap-2">
-						{#each choices as m (m)}
-							<button type="button" class="btn h-auto flex-col gap-0 py-2 {minutes === m ? 'btn-primary' : 'btn-outline'}" aria-pressed={minutes === m} onclick={() => (minutes = m)}>
-								{label(m)}<span class="num text-sm font-normal">{peso(costOf(m, rate))}</span>
-							</button>
-						{/each}
-					</div>
-				</fieldset>
+					{#key opened}<TimePicker bind:minutes bind:open={openTime} {rate} allowOpen={!session} />{/key}
+				</fieldset>{/if}
 				{#if session}
-					<button class="btn btn-secondary mt-4 w-full" onclick={() => act((db, now) => extendSession(db, pc.id, minutes, now), `Added ${label(minutes)} to ${pc.name}.`)}>
+					{#if state !== 'open'}<button class="btn btn-secondary mt-4 w-full" disabled={!sellable} onclick={() => act((db, now) => extendSession(db, pc.id, minutes, now), `Added ${duration(minutes)} to ${pc.name}.`)}>
 						<Plus class="size-5" />
-						Add {label(minutes)}, {peso(costOf(minutes, rate))} from {session.member ? `${session.member}’s load` : 'cash'}
-					</button>
+						{#if sellable}Add {duration(minutes)}, {peso(costOf(minutes, rate))} from {session.member ? `${session.member}’s load` : 'cash'}{:else}Enter the time first{/if}
+					</button>{/if}
 					<div class="mt-6 flex items-end gap-2">
 						<label class="field flex-1">Move to another PC
 							<select id="move-to" class="select" bind:value={moveTo}>
@@ -140,20 +153,19 @@
 						</label>
 						<button class="btn btn-outline" disabled={!moveTo} onclick={() => act((db) => transferSession(db, pc.id, Number(moveTo)), `Moved to PC ${moveTo}.`)}><ArrowRightLeft class="size-4" />Move</button>
 					</div>
-					<button class="btn btn-error mt-6 w-full" onclick={end}><Power class="size-5" />End session</button>
-					{#if state !== 'over'}
+					<button class="btn btn-error mt-6 w-full" onclick={end}><Power class="size-5" />{state !== 'open' ? 'End session' : bill > fromLoad ? `Take ${peso(bill - fromLoad)} in cash and end` : `End and pay ${peso(bill)} from load`}</button>
+					{#if state !== 'over' && state !== 'open'}
 						<p class="mt-2 text-sm">{session.member ? 'Unused time goes back to the member’s load.' : 'Unused walk-in time is not refunded.'}</p>
 					{/if}
 				{:else}
-					<label class="field mt-4">Paid by
+					<label class="field mt-4">{openTime ? 'Customer' : 'Paid by'}
 						<select id="paid-by" class="select" bind:value={memberId}>
 							<option value="">Walk-in, cash</option>
 							{#each members as m (m.id)}<option value={String(m.id)}>{m.name}, {peso(m.balance)} load</option>{/each}
 						</select>
 					</label>
-					<button class="btn btn-secondary mt-6 w-full" onclick={() => act((db, now) => startSession(db, pc.id, minutes, memberId ? Number(memberId) : null, now), `${pc.name} started.`)}>
-						<Play class="size-5" />
-						Start {label(minutes)} for {peso(costOf(minutes, rate))}
+					<button class="btn btn-secondary mt-6 w-full" disabled={!openTime && !sellable} onclick={() => act((db, now) => startSession(db, pc.id, openTime ? null : minutes, memberId ? Number(memberId) : null, now), `${pc.name} started.`)}>
+						{#if openTime}<InfinityIcon class="size-5" />Start open time{:else}<Play class="size-5" />{sellable ? `Start ${duration(minutes)} for ${peso(costOf(minutes, rate))}` : 'Enter the time first'}{/if}
 					</button>
 				{/if}
 			{/if}
@@ -170,10 +182,10 @@
 			<label class="field">Pesos for one hour<input id="rate" class="input" type="number" min="1" max="1000" step="0.01" required bind:value={newRate} /></label>
 			{#if newRate && newRate > 0}
 				<dl class="num mt-4 grid grid-cols-4 gap-2 text-center">
-					{#each choices as m (m)}<div class="rounded-md bg-base-200 py-2"><dt class="text-sm">{label(m)}</dt><dd class="font-semibold">{peso(costOf(m, centavos(newRate)))}</dd></div>{/each}
+					{#each TIMES as m (m)}<div class="rounded-md bg-base-200 py-2"><dt class="text-sm">{duration(m)}</dt><dd class="font-semibold">{peso(costOf(m, centavos(newRate)))}</dd></div>{/each}
 				</dl>
 			{/if}
-			<p class="mt-4 text-sm">The new rate is for time sold from now on. Time that is already paid for does not change.</p>
+			<p class="mt-4 text-sm">The new rate is for time sold from now on. Time already paid for and open time already running do not change.</p>
 			<button class="btn btn-secondary mt-4 w-full">Save rate</button>
 		</form>
 		{#if rates.length}

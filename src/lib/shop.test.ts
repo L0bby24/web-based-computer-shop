@@ -1,5 +1,6 @@
 import initSqlJs, { type Database } from 'sql.js';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { duration } from './format';
 import { checkPin, goodPin, makePin } from './pin';
 import * as shop from './shop';
 
@@ -68,6 +69,54 @@ describe('sessions', () => {
 	});
 });
 
+describe('typed time', () => {
+	it('sells any length, such as 7 hours and 30 minutes', () => {
+		shop.startSession(db, 1, 450, null, NOW);
+		expect(balance('Cash')).toBe(115000);
+		expect(shop.endsAt(shop.runningSessions(db)[0])).toBe(NOW + 450 * MINUTE);
+		expect(duration(450)).toBe('7 hr 30 min');
+		expect([duration(45), duration(120), duration(0)]).toEqual(['45 min', '2 hr', '0 min']);
+	});
+	it('refuses nothing, less than nothing and more than a day', () => {
+		for (const minutes of [0, -30, 1.5, NaN]) expect(() => shop.startSession(db, 1, minutes, null, NOW)).toThrow('how much time');
+		expect(() => shop.startSession(db, 1, 1441, null, NOW)).toThrow('at once');
+		expect(balance('Cash')).toBe(100000);
+	});
+});
+
+describe('open time', () => {
+	it('is paid in cash at the end, by the minute', () => {
+		shop.startSession(db, 1, null, null, NOW);
+		expect(balance('Cash')).toBe(100000);
+		expect(shop.endSession(db, 1, NOW + 135 * MINUTE)).toEqual({ refund: 0, load: 0, cash: 4500 });
+		expect(balance('Cash')).toBe(104500);
+		expect(balance('PC rental')).toBe(-4500);
+		expect(shop.one(db, 'SELECT minutes, amount FROM sessions')).toEqual({ minutes: 135, amount: 4500 });
+	});
+	it('keeps the rate it started with and never runs out', () => {
+		shop.startSession(db, 1, null, null, NOW);
+		shop.setRate(db, 5000, NOW);
+		expect(shop.endsAt(shop.runningSessions(db)[0])).toBe(Infinity);
+		expect(() => shop.extendSession(db, 1, 60, NOW)).toThrow('no limit');
+		expect(shop.endSession(db, 1, NOW + 60 * MINUTE).cash).toBe(2000);
+	});
+	it('charges at least one minute', () => {
+		shop.startSession(db, 1, null, null, NOW);
+		expect(shop.endSession(db, 1, NOW).cash).toBe(100);
+	});
+	it('uses a member’s load first, then cash', () => {
+		shop.addLoad(db, 1, 3000, NOW);
+		shop.startSession(db, 1, null, 1, NOW);
+		expect(() => shop.endSession(db, 1, NOW + 120 * MINUTE, true)).toThrow('counter');
+		expect(load(1)).toBe(3000);
+		expect(shop.endSession(db, 1, NOW + 120 * MINUTE)).toEqual({ refund: 0, load: 3000, cash: 1000 });
+		expect(load(1)).toBe(0);
+		expect(balance('Member load')).toBe(0);
+		expect(balance('PC rental')).toBe(-4000);
+		expect(totals().d).toBe(totals().c);
+	});
+});
+
 describe('the hourly rate', () => {
 	it('applies to new time and leaves paid time alone', () => {
 		shop.startSession(db, 1, 60, null, NOW);
@@ -82,11 +131,13 @@ describe('the hourly rate', () => {
 		expect(shop.rateOf(db)).toBe(2000);
 	});
 	it('is added to a shop saved by an earlier version', () => {
-		db.run('DROP TABLE rates; ALTER TABLE products DROP COLUMN picture; PRAGMA user_version = 0');
+		db.run('DROP TABLE rates; ALTER TABLE products DROP COLUMN picture; ALTER TABLE sessions DROP COLUMN open_rate; PRAGMA user_version = 0');
 		for (const part of ['cpu', 'gpu', 'ram', 'psu']) db.run(`ALTER TABLE pcs DROP COLUMN ${part}`);
 		shop.upgradeShop(db);
 		shop.upgradeShop(db);
 		expect(shop.rateOf(db)).toBe(2000);
+		shop.startSession(db, 1, null, null, NOW);
+		expect(shop.runningSessions(db)[0].open_rate).toBe(2000);
 		expect(shop.one<shop.Product>(db, 'SELECT * FROM products WHERE id = 1')).toMatchObject({ name: 'Chips', stock: 5, picture: null });
 		expect(shop.one<shop.Pc>(db, 'SELECT * FROM pcs WHERE id = 1')).toMatchObject({ name: 'PC 1', cost: 2400000, cpu: 'Ryzen 5 5600', psu: '650W' });
 		expect(shop.all<shop.Product>(db, 'SELECT * FROM products ORDER BY id').map((p) => p.name)).toEqual(['Chips', 'Printing', 'Xerox, per page', 'Laminating']);
@@ -124,7 +175,7 @@ describe('member load', () => {
 	it('returns unused time', () => {
 		shop.addLoad(db, 1, 10000, NOW);
 		shop.startSession(db, 1, 60, 1, NOW);
-		expect(shop.endSession(db, 1, NOW + 30 * MINUTE)).toBe(1000);
+		expect(shop.endSession(db, 1, NOW + 30 * MINUTE).refund).toBe(1000);
 		expect(load(1)).toBe(9000);
 	});
 	it('changes nothing when the load is too low', () => {

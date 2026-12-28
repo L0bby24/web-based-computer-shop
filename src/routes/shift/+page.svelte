@@ -20,7 +20,7 @@
 		if (!shift) return [];
 		const known = [
 			['Cash at opening', shift.opening_cash],
-			['Walk-in PC time', move('PC rental')],
+			['PC time paid in cash', move('PC rental')],
 			['Account top-ups', move('Member load')],
 			['Counter sales', move('Counter sales')],
 			['Repairs paid', move('Repairs')],

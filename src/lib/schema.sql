@@ -1,7 +1,7 @@
 -- All money is stored in centavos (whole numbers), so totals never pick up
 -- decimal rounding errors. All times are milliseconds since 1970.
 
-PRAGMA user_version = 4;
+PRAGMA user_version = 5;
 
 CREATE TABLE accounts (
   name TEXT PRIMARY KEY,
@@ -94,7 +94,10 @@ CREATE TABLE sessions (
   started_at INTEGER NOT NULL,
   minutes    INTEGER NOT NULL CHECK (minutes >= 0),
   amount     INTEGER NOT NULL CHECK (amount  >= 0),
-  ended_at   INTEGER
+  ended_at   INTEGER,
+  -- Set only for open time: the price per hour when it started. It is paid at the end,
+  -- so minutes and amount stay 0 until then.
+  open_rate  INTEGER
 );
 -- A PC can only have one running session.
 CREATE UNIQUE INDEX one_session_per_pc ON sessions (pc_id) WHERE ended_at IS NULL;
