@@ -1,6 +1,6 @@
-# Play Ar One Computer Shop
+# Web-Based Computer Shop
 
-A computer shop (internet cafe) system: PC timers, customer accounts with top-ups, snack and printing sales, shift closing, a sales calendar, receipt photos, PC records and an owner's summary. All people and sales in it are made up.
+A web-based computer shop (internet cafe) system for a sample shop, Play Ar One Computer Shop: PC timers, customer accounts with top-ups, snack and printing sales, shift closing, a sales calendar, receipt photos, PC records and an owner's summary. All people and sales in it are made up.
 
 Built with SvelteKit, TypeScript, Tailwind CSS, DaisyUI and SQLite (sql.js), which runs inside the browser.
 
