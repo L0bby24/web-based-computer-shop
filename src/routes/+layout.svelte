@@ -64,7 +64,7 @@
 	</div>
 </header>
 
-<div class="wrap min-h-[75vh] {customer ? '' : 'lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-8'}">
+<div class="wrap flex-1 {customer ? '' : 'lg:grid lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-8'}">
 	{#if !customer}
 		<nav class="menu-bar" aria-label="Main">
 			{#each groups as [group, links] (group)}
