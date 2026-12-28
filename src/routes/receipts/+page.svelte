@@ -59,7 +59,7 @@
 <div class="grid items-start gap-8 xl:grid-cols-[minmax(0,1fr)_22rem]">
 	<section class="order-2 xl:order-1">
 		<h1>{peso(total)} in bills</h1>
-		<ul class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3">
+		<ul class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 min-[120rem]:grid-cols-5">
 			{#each receipts as r (r.id)}
 				<li>
 					{#if r.picture}

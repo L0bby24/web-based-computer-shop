@@ -92,7 +92,7 @@
 
 <footer class="border-t border-base-300 py-5">
 	<div class="wrap flex flex-wrap items-center justify-between gap-3 text-sm">
-		<p>Demo with made-up people and sales. Your changes stay in this browser.</p>
+		<p>Demo with made-up people and sales. Your changes stay in this browser, and the demo starts over after an hour without any.</p>
 		{#if !customer}<button class="btn btn-outline" onclick={() => confirmReset.showModal()} disabled={!app.ready}><RotateCcw class="size-4" />Restore sample data</button>{/if}
 	</div>
 </footer>

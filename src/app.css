@@ -60,6 +60,10 @@
 }
 
 @layer base {
+	html {
+		/* Everything grows a little on big screens: 16px up to a laptop, 20px at 2K, 24px at 4K. */
+		font-size: clamp(1rem, 0.68rem + 0.357vw, 1.5rem);
+	}
 	/* The page always fills the window, so the footer sits at the bottom of tall screens. */
 	body {
 		display: flex;
@@ -99,7 +103,7 @@
 	}
 	.wrap {
 		width: 100%;
-		max-width: 88rem;
+		max-width: max(88rem, 88vw);
 		margin-inline: auto;
 		padding-inline: max(1rem, 4vw);
 	}

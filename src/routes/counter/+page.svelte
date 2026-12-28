@@ -94,7 +94,7 @@
 			{/each}
 		</div>
 		<h2 class="mt-8">Sell an item</h2>
-		<div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+		<div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 min-[120rem]:grid-cols-4">
 			{#each products as p (p.id)}
 				<button class="panel relative flex cursor-pointer flex-col overflow-hidden p-0! text-left hover:outline-4 hover:outline-secondary disabled:cursor-not-allowed disabled:opacity-60" disabled={p.stock === 0} onclick={() => change(p, 1)}>
 					<ItemPicture item={p} class="aspect-[4/3] w-full" />
